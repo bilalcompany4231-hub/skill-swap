@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill Hub &amp; Swap Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          SH
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+            Skill Hub &amp; Swap Center
+          </h1>
+          <p class="text-xs text-slate-500">1-for-1 swaps &bull; Time Credits &bull; Peer-safe learning</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl" aria-label="Main Navigation">
+        <button
+          type="button"
+          id="nav-explore"
+          onclick="switchView('explore')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm"
+        >
+          Explore
+        </button>
+        <button
+          type="button"
+          id="nav-swaps"
+          onclick="switchView('swaps')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5"
+        >
+          <span>My Swaps</span>
+          <span id="swapCountBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-700">0</span>
+        </button>
+        <button
+          type="button"
+          id="nav-profile"
+          onclick="switchView('profile')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+        >
+          My Profile
+        </button>
+        <button
+          type="button"
+          id="nav-rules"
+          onclick="switchView('rules')"
+          class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+        >
+          Rules &amp; Safety
+        </button>
+      </nav>
+
+      <!-- Register Peer + Time Credits Balance -->
+      <div class="relative flex items-center gap-2">
+        <button
+          type="button"
+          onclick="openRegisterModal()"
+          class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm"
+        >
+          + Register Peer
+        </button>
+        <button
+          type="button"
+          id="creditsBtn"
+          onclick="toggleCreditsInfo(event)"
+          class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition"
+          title="Click to see how Time Credits work"
+        >
+          <span>&#9201;</span>
+          <span id="creditBalanceText">1 Credit</span>
+        </button>
+
+        <!-- Time Credits Popover -->
+        <div
+          id="creditsPopover"
+          class="hidden absolute right-0 top-12 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-4 z-40 text-left"
+        >
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Time Credits</span>
+            <button type="button" onclick="hideCreditsInfo()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">&times;</button>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            New members start with <strong>1 free credit</strong>. Teaching a 1-hour session earns <strong>+1 credit</strong>, and learning from someone else uses <strong>1 credit</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Safety Banner -->
+    <div class="bg-indigo-50/90 border-t border-indigo-100">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-950">
+        <p class="flex items-center gap-1.5">
+          <span class="font-bold">&#128737;&#65039; Safety First:</span>
+          <span>Keep private contact info off profiles &amp; chat. Meet only via <strong>online video calls</strong> or in <strong>busy public places</strong> (like a library or school area).</span>
+        </p>
+        <button type="button" onclick="switchView('rules')" class="underline font-semibold text-indigo-700 hover:text-indigo-900">
+          Read Rules &amp; Safety
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Status Toast -->
+  <div id="statusToast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5">
+    <span id="statusToastIcon">&#10003;</span>
+    <span id="statusToastText">Updated</span>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- EXPLORE VIEW -->
+    <section id="view-explore" class="space-y-6">
+      <!-- Search & Filter Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Find a Peer to Swap Skills With</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Search registered peers by name or skill, filter by topic, and request a 30- or 60-minute swap.
+            </p>
+          </div>
+          <div class="w-full md:w-80 relative">
+            <input
+              type="text"
+              id="searchInput"
+              oninput="renderFeed()"
+              placeholder="Search peer name or skill (e.g., Python)..."
+              class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+            <span class="absolute left-3 top-2.5 text-slate-400 text-sm">&#128269;</span>
+            <button
+              type="button"
+              id="clearSearchBtn"
+              onclick="clearSearch()"
+              class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-base font-bold"
+              title="Clear search"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Results Summary -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
+        <p id="resultsCountText">Showing 0 registered peers</p>
+        <p class="text-slate-500">
+          Your starter balance: <strong id="inlineCreditsText" class="text-slate-800">1 Time Credit</strong>
+        </p>
+      </div>
+
+      <!-- Peer Cards Grid -->
+      <div id="peerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Empty State -->
+      <div id="emptyFeedState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+        <div class="text-3xl">&#129517;</div>
+        <h3 class="text-base font-bold text-slate-800">No registered peers yet</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">
+          Your Skill Hub is starting fresh with <strong>0 registered peers</strong>. Click <strong>+ Register Peer</strong> above to add a member, upload a PFP, take the 10-question skill test, and search their name right here!
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="openRegisterModal()"
+            class="inline-flex items-center px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition"
+          >
+            + Register First Peer
+          </button>
+          <button
+            type="button"
+            onclick="resetFilters()"
+            class="inline-flex items-center px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition"
+          >
+            Reset Filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY SWAPS VIEW -->
+    <section id="view-swaps" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">My Skill Swaps &amp; Pair Chat</h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Accept incoming requests, chat safely with your swap pair, mark sessions complete, and rate peers.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
+            Balance: <span id="swapsTabCredits">1 Credit</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Active Pair Chat Drawer/Panel -->
+      <div id="swapChatPanel" class="hidden bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+        <div class="bg-indigo-600 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider font-bold text-indigo-200">Safe Swap Pair Chat</p>
+            <h3 id="chatPeerTitle" class="text-sm sm:text-base font-bold">Chatting with Peer</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="chatBlockBtn"
+              onclick="blockActiveChatPeer()"
+              class="px-2.5 py-1 rounded-lg bg-rose-500/90 hover:bg-rose-600 text-white text-xs font-semibold transition"
+            >
+              Block Peer
+            </button>
+            <button
+              type="button"
+              onclick="closeSwapChat()"
+              class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition"
+            >
+              Close Chat
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border-b border-amber-200 px-5 py-2 text-xs text-amber-900">
+          <strong>Privacy Guard Active:</strong> Phone numbers, email addresses, street addresses, and <code>@handles</code> are automatically blocked to protect both swap partners.
+        </div>
+
+        <div id="chatMessagesList" class="p-4 sm:p-5 space-y-2.5 max-h-72 overflow-y-auto bg-slate-50"></div>
+
+        <p id="chatFilterWarning" class="hidden px-5 pt-2 text-xs font-semibold text-rose-600"></p>
+
+        <form onsubmit="sendSwapChatMessage(event)" class="p-3.5 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5">
+          <input
+            type="text"
+            id="chatMessageInput"
+            required
+            placeholder="Plan your 30- or 60-min session (no phone, email, address, or @handle)..."
+            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition"
+          >
+            Send
+          </button>
+        </form>
+      </div>
+
+      <div id="swapsList" class="space-y-4"></div>
+
+      <!-- Empty Swaps State -->
+      <div id="emptySwapsState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+        <div class="text-3xl">&#129309;</div>
+        <h3 class="text-base font-bold text-slate-800">No swaps yet</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">
+          Once peers register in <strong>Explore</strong>, tap <strong>Request Swap</strong> on a peer card to start trading skills and chatting safely.
+        </p>
+        <button
+          type="button"
+          onclick="switchView('explore')"
+          class="inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition"
+        >
+          Go to Explore
+        </button>
+      </div>
+    </section>
+
+    <!-- MY PROFILE VIEW -->
+    <section id="view-profile" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Live Preview Card -->
+        <div class="lg:col-span-1 space-y-4">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Your Live Peer Card</h2>
+          <div id="myPreviewCard"></div>
+
+          <!-- 10-Question Skill Verification Box -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">10-Question Skill Test</h3>
+              <span id="quizStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                Not Taken
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Answer 10 tough questions on your primary skill to earn the <strong>Verified Skill</strong> badge (score <strong>7/10 or higher</strong>).
+            </p>
+            <button
+              type="button"
+              onclick="openSkillQuiz(getPrimarySkillFromProfile())"
+              class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition"
+            >
+              Take 10-Question Skill Test
+            </button>
+          </div>
+        </div>
+
+        <!-- Edit Profile Form -->
+        <form id="profileForm" onsubmit="saveProfile(event)" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-bold text-slate-900">Edit Your Skill Hub Profile</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Keep personal contact details (phone numbers, addresses, social handles) out of your public profile.
+            </p>
+          </div>
+
+          <!-- PFP Upload in Profile -->
+          <div class="flex flex-wrap items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div id="profileAvatarPreview" class="w-16 h-16 rounded-2xl bg-indigo-600 text-white font-extrabold text-lg flex items-center justify-center overflow-hidden shrink-0">
+              BL
+            </div>
+            <div class="space-y-1.5 flex-1 min-w-[200px]">
+              <label for="profileAvatarInput" class="block text-xs font-bold text-slate-700">
+                Profile Picture (PFP) Upload
+              </label>
+              <input
+                type="file"
+                id="profileAvatarInput"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onchange="handleAvatarUpload(event, 'profile')"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+              />
+              <p class="text-[11px] text-slate-500">JPG, PNG, or WEBP up to 2 MB.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="profileName" class="block text-xs font-bold text-slate-700 mb-1">Display Name / Nickname</label>
+              <input
+                type="text"
+                id="profileName"
+                required
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label for="profileGrade" class="block text-xs font-bold text-slate-700 mb-1">School / Role Label</label>
+              <input
+                type="text"
+                id="profileGrade"
+                required
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="profileFormat" class="block text-xs font-bold text-slate-700 mb-1">Preferred Session Format</label>
+            <select
+              id="profileFormat"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="Virtual Call or Library">Virtual Call or Public Library</option>
+              <option value="Virtual Call Only">Virtual Call Only</option>
+              <option value="Public Study Spot">Public Study Spot (Library / School Hub)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="profileCanTeach" class="block text-xs font-bold text-slate-700 mb-1">
+                Skills I Can Teach (comma-separated)
+              </label>
+              <input
+                type="text"
+                id="profileCanTeach"
+                required
+                placeholder="e.g., Coding/Python, Math Tutoring"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label for="profileWantsToLearn" class="block text-xs font-bold text-slate-700 mb-1">
+                Skills I Want to Learn (comma-separated)
+              </label>
+              <input
+                type="text"
+                id="profileWantsToLearn"
+                required
+                placeholder="e.g., Guitar, Graphic Design"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="profileBio" class="block text-xs font-bold text-slate-700 mb-1">Short Bio</label>
+            <textarea
+              id="profileBio"
+              rows="3"
+              required
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+
+          <p id="profilePrivacyError" class="hidden text-xs font-semibold text-rose-600"></p>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition"
+            >
+              Save Profile Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- RULES & SAFETY VIEW -->
+    <section id="view-rules" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 mb-1.5">
+              Community Guidelines
+            </span>
+            <h2 class="text-xl font-extrabold text-slate-900">Community Rules &amp; Safety Guidelines</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Clear rules to keep skill swaps friendly, fair, and safe for every peer.
+            </p>
+          </div>
+          <span id="rulesStatusBadge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">
+            Not Yet Acknowledged
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h3 class="font-bold text-slate-900">1. Be Kind, Patient &amp; Respectful</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Teach with patience, show up on time, and keep feedback encouraging. Bullying, put-downs, or pressure are never okay.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h3 class="font-bold text-slate-900">2. Keep Swaps Fair &amp; Honest</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Pass the 10-question skill test honestly, honor 1-for-1 swaps and Time Credits, and keep swaps free of cash payments or sales.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h3 class="font-bold text-slate-900">3. Protect Your Privacy</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Never post phone numbers, home addresses, school IDs, or personal social handles. Plan sessions inside swap pair chat and never record calls without permission.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+            <h3 class="font-bold text-amber-950">4. Meet Safely (Virtual or Public Only)</h3>
+            <p class="text-xs text-amber-900 leading-relaxed">
+              <strong>Public-Meeting Reminder:</strong> Use online video calls or meet only in busy public spaces like a school study area or public library—never at a private home. Tell a trusted adult or friend when meeting in person.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-rose-950">
+            <strong class="font-bold">5. Use Block &amp; Report Right Away:</strong> If a peer makes you uncomfortable or breaks rules, tap <strong>Block Peer</strong> in chat or <strong>Report</strong> on their profile card.
+          </div>
+          <button
+            type="button"
+            id="acceptRulesBtn"
+            onclick="acknowledgeRules()"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+          >
+            I Agree to Follow These Guidelines
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Invite Code Registration Modal -->
+  <div id="registerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Invite Code Registration</p>
+          <h3 class="text-base sm:text-lg font-extrabold">Join Skill Hub &amp; Swap Center</h3>
+        </div>
+        <button type="button" onclick="closeRegisterModal()" class="text-white/80 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+
+      <form id="registerForm" onsubmit="submitRegistration(event)" class="p-5 space-y-3.5 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="regInviteCode" class="block text-xs font-bold text-slate-700 mb-1">
+              Beta Invite Code <span class="text-slate-400 font-normal">(try SKILLHUB-BETA)</span>
+            </label>
+            <input
+              type="text"
+              id="regInviteCode"
+              required
+              placeholder="SKILLHUB-BETA"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label for="regName" class="block text-xs font-bold text-slate-700 mb-1">Name or Nickname</label>
+            <input
+              type="text"
+              id="regName"
+              required
+              placeholder="e.g., Zayn"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        <!-- PFP Upload -->
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div id="regAvatarPreview" class="w-12 h-12 rounded-xl bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
+            PFP
+          </div>
+          <div class="flex-1 min-w-0">
+            <label for="regAvatarInput" class="block text-xs font-bold text-slate-700 mb-1">Upload Profile Picture (PFP)</label>
+            <input
+              type="file"
+              id="regAvatarInput"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              onchange="handleAvatarUpload(event, 'register')"
+              class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="regCanTeach" class="block text-xs font-bold text-slate-700 mb-1">Skill(s) I Can Teach</label>
+            <input
+              type="text"
+              id="regCanTeach"
+              required
+              placeholder="e.g., Coding/Python, Guitar"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label for="regWantsToLearn" class="block text-xs font-bold text-slate-700 mb-1">Skill(s) I Want to Learn</label>
+            <input
+              type="text"
+              id="regWantsToLearn"
+              required
+              placeholder="e.g., Graphic Design, Spanish/Languages"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="regFormat" class="block text-xs font-bold text-slate-700 mb-1">Preferred Format</label>
+          <select
+            id="regFormat"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="Virtual Call or Library">Virtual Call or Public Library</option>
+            <option value="Virtual Call Only">Virtual Call Only</option>
+            <option value="Public Study Spot">Public Study Spot (Library / School Hub)</option>
+          </select>
+        </div>
+
+        <p id="registerError" class="hidden text-xs font-semibold text-rose-600"></p>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onclick="closeRegisterModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition"
+          >
+            Continue to 10-Question Test
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 10-Question Skill Verification Quiz Modal -->
+  <div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-amber-500 text-white flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-100">Skill Verification Check</p>
+          <h3 id="quizTitle" class="text-base sm:text-lg font-extrabold">10 Hard Questions</h3>
+        </div>
+        <button type="button" onclick="closeQuizModal()" class="text-white/80 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+
+      <form id="quizForm" onsubmit="submitSkillQuiz(event)" class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-3">
+          Score <strong>7 out of 10 or higher</strong> to earn the <strong>Verified Skill</strong> badge on your profile card.
+        </p>
+        <div id="quizQuestionsContainer" class="space-y-4"></div>
+        <p id="quizError" class="hidden text-xs font-semibold text-rose-600"></p>
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onclick="closeQuizModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+          >
+            Submit 10 Answers
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Swap Request Modal -->
+  <div id="swapModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-indigo-600 text-white flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-wider font-semibold text-indigo-200">Request Skill Swap</p>
+          <h3 id="modalPeerName" class="text-base sm:text-lg font-bold">Swap with Peer</h3>
+        </div>
+        <button type="button" onclick="closeSwapModal()" class="text-white/80 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+
+      <form id="swapForm" onsubmit="submitSwapRequest(event)" class="p-5 space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Session Length</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="duration" value="30" class="text-indigo-600" />
+              <span class="font-medium">30 minutes</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="duration" value="60" checked class="text-indigo-600" />
+              <span class="font-medium">60 minutes</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">How Would You Like to Swap?</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="swapMode" value="1-for-1" checked onchange="updateSwapModeHint()" class="text-indigo-600" />
+              <span class="font-medium">1-for-1 Swap</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="swapMode" value="credit" onchange="updateSwapModeHint()" class="text-indigo-600" />
+              <span class="font-medium">Time Credit</span>
+            </label>
+          </div>
+          <p id="swapModeHint" class="text-xs text-slate-500 mt-1.5">
+            Trade skill-for-skill directly with your swap partner.
+          </p>
+        </div>
+
+        <div>
+          <label for="swapFormatSelect" class="block text-xs font-bold text-slate-700 mb-1">Meeting Format</label>
+          <select id="swapFormatSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="Online Video Call">Online Video Call</option>
+            <option value="School Library / Study Hub">School Library / Study Hub</option>
+            <option value="Public Library">Public Library</option>
+          </select>
+        </div>
+
+        <!-- Public-Meeting Reminder inside Modal -->
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+          <strong>Public-Meeting Reminder:</strong> Stick to online video calls or busy public spots like a library or school common area—never meet at a private home or share personal contact info.
+        </div>
+
+        <div>
+          <label for="swapNoteInput" class="block text-xs font-bold text-slate-700 mb-1">Session Note</label>
+          <textarea
+            id="swapNoteInput"
+            rows="2"
+            required
+            placeholder="What topic or mini-goal do you want to cover?"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          ></textarea>
+        </div>
+
+        <p id="swapFormError" class="hidden text-xs font-semibold text-rose-600"></p>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            onclick="closeSwapModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm transition"
+          >
+            Send Swap Request
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      'All Skills',
+      'Coding/Python',
+      'Graphic Design',
+      'Guitar',
+      'Math Tutoring',
+      'Video Editing',
+      'Spanish/Languages',
+    ];
+
+    const VALID_INVITE_CODES = ['SKILLHUB-BETA', 'PEER-START'];
+
+    const SKILL_QUIZ_BANKS = {
+      'Coding/Python': [
+        { q: 'In Python, what is the output of bool([]) and bool("False")?', options: ['False and True', 'False and False', 'True and True', 'Error'], answer: 0 },
+        { q: 'Why is a Python tuple faster and safer than a list for fixed coordinates?', options: ['Tuples are immutable and hashable when containing immutable items', 'Tuples auto-sort elements', 'Lists cannot store numbers', 'Tuples skip memory'], answer: 0 },
+        { q: 'What does a list comprehension [x*x for x in range(4) if x % 2 == 0] produce?', options: ['[0, 4]', '[0, 2, 4]', '[1, 9]', '[4, 16]'], answer: 0 },
+        { q: 'What happens if you mutate a default list argument in a Python function across calls?', options: ['The mutations persist across calls because default values are evaluated once', 'Python resets it every call', 'It raises SyntaxError', 'It converts to a string'], answer: 0 },
+        { q: 'Which time complexity describes binary search on a sorted list of n items?', options: ['O(log n)', 'O(n)', 'O(n log n)', 'O(1) always'], answer: 0 },
+        { q: 'What does dict.get("key", 0) do when "key" is missing?', options: ['Returns 0 without raising KeyError', 'Raises KeyError', 'Inserts "key": None', 'Deletes the dictionary'], answer: 0 },
+        { q: 'Why use a context manager ("with open(...)") for files?', options: ['It ensures resources close cleanly even if an exception occurs', 'It encrypts the file', 'It makes loops run parallel', 'It removes whitespace'], answer: 0 },
+        { q: 'What is the difference between "==" and "is" in Python?', options: ['"==" checks value equality; "is" checks object identity', '"is" checks value equality; "==" checks memory address', 'They are identical', '"is" only works on floats'], answer: 0 },
+        { q: 'What does a generator function using "yield" provide over returning a full list?', options: ['Lazy evaluation one item at a time with lower memory use', 'Faster sorting', 'Automatic recursion', 'Static typing'], answer: 0 },
+        { q: 'How do you safely handle invalid user input when parsing an integer?', options: ['Wrap int(val) in a try/except ValueError block', 'Ignore errors silently', 'Use eval(val)', 'Restart the OS'], answer: 0 },
+      ],
+      'Graphic Design': [
+        { q: 'What is the primary difference between RGB and CMYK color modes?', options: ['RGB is additive for screens; CMYK is subtractive for print', 'RGB is for print; CMYK is for screens', 'Both use ink', 'CMYK has no black'], answer: 0 },
+        { q: 'Why do logos need vector graphics (like SVG) rather than low-res PNGs?', options: ['Vectors scale infinitely without pixelation or blur', 'Vectors have smaller file sizes only on photos', 'PNGs cannot have transparency', 'Vectors only use one color'], answer: 0 },
+        { q: 'What is visual hierarchy in a poster or UI card?', options: ['Arranging size, contrast, and spacing so the eye reads in priority order', 'Using every font at once', 'Centering all text', 'Adding drop shadows everywhere'], answer: 0 },
+        { q: 'What does generous whitespace (negative space) do in a design?', options: ['Improves readability, focus, and breathing room', 'Wastes screen space', 'Lowers contrast', 'Forces smaller fonts'], answer: 0 },
+        { q: 'Approximately what contrast ratio is recommended for strong body text readability (WCAG AA)?', options: ['At least 4.5:1 against its background', '1.1:1', '0.5:1', 'Any pastel on white'], answer: 0 },
+        { q: 'What is kerning in typography?', options: ['Adjusting spacing between specific pairs of letters', 'Line height between paragraphs', 'Font weight', 'Text alignment'], answer: 0 },
+        { q: 'When pairing two fonts, what is a reliable approach?', options: ['Combine contrasting roles (e.g., clean sans-serif + expressive display/serif) and limit to 2', 'Use 5 different fonts', 'Pick two nearly identical fonts', 'Use all-caps for long paragraphs'], answer: 0 },
+        { q: 'What is a grid system used for in layout design?', options: ['Consistent alignment, rhythm, and responsive structure', 'Locking elements to one fixed pixel size', 'Replacing color palettes', 'Compressing images'], answer: 0 },
+        { q: 'What does a 60-30-10 color rule generally suggest?', options: ['60% dominant/neutral base, 30% secondary, 10% accent', '60% bright red, 30% yellow, 10% blue', 'Equal 33% splits', 'Only grayscale'], answer: 0 },
+        { q: 'What is the first step before picking colors or fonts for a design brief?', options: ['Define the goal, audience, and key message', 'Download 50 templates', 'Apply heavy filters', 'Export at 72 DPI'], answer: 0 },
+      ],
+      'Guitar': [
+        { q: 'What are the standard open tuning notes on a 6-string guitar from lowest (6th) to highest (1st)?', options: ['E - A - D - G - B - E', 'E - B - G - D - A - E', 'C - G - E - A - D - G', 'D - A - D - G - B - E'], answer: 0 },
+        { q: 'How many semitones (frets) make up one octave?', options: ['12 semitones', '8 semitones', '7 semitones', '5 semitones'], answer: 0 },
+        { q: 'What notes form a basic C major triad?', options: ['C - E - G', 'C - Eb - G', 'C - F - G', 'C - E - A'], answer: 0 },
+        { q: 'Where should your finger press relative to the fret wire for a clean note without buzz?', options: ['Just behind the fret wire toward the nut, not on top of the metal', 'Directly on top of the fret wire', 'At the far back edge of the fret box', 'Off the fretboard'], answer: 0 },
+        { q: 'Why is practicing with a metronome essential when learning a riff?', options: ['It builds steady internal timing and exposes rushed or dragged sections', 'It tunes the strings', 'It replaces scale practice', 'It increases string tension'], answer: 0 },
+        { q: 'What is the difference between a major triad and a minor triad?', options: ['A minor triad lowers the 3rd by one semitone', 'A minor triad raises the 5th', 'They have identical intervals', 'A minor triad removes the root'], answer: 0 },
+        { q: 'What does alternate picking mean?', options: ['Alternating downstrokes and upstrokes consistently', 'Using only downstrokes', 'Fingerpicking without a pick', 'Strumming all six strings once'], answer: 0 },
+        { q: 'How does a capo affect chord shapes versus actual sounding pitch?', options: ['Shapes stay the same while sounding pitch rises by the capos fret count', 'It lowers pitch', 'It changes open string tuning permanently', 'It mutes high strings'], answer: 0 },
+        { q: 'Why is relaxing your fretting hand and thumb important?', options: ['Excess tension causes fatigue, slows movement, and can pull notes sharp', 'Grip strength must be maximum at all times', 'Thumb should hang over the top on every chord', 'Relaxing mutes every string'], answer: 0 },
+        { q: 'What is a practical way to learn barre chords cleanly?', options: ['Check each string individually for buzz, keep thumb anchored behind the neck, and build endurance gradually', 'Force all fingers down at once for 2 hours straight', 'Skip fretting the root note', 'Tune down three steps'], answer: 0 },
+      ],
+      'Math Tutoring': [
+        { q: 'If f(x) = 2x^2 - 3x + 1, what is f(-2)?', options: ['15', '3', '-1', '11'], answer: 0 },
+        { q: 'What is the slope of the line passing through (2, 5) and (6, 13)?', options: ['2', '0.5', '4', '-2'], answer: 0 },
+        { q: 'Solve for x: 3(2x - 4) = 18', options: ['x = 5', 'x = 3', 'x = 1', 'x = 7'], answer: 0 },
+        { q: 'In a right triangle with legs 6 and 8, what is the hypotenuse?', options: ['10', '14', '12', '7'], answer: 0 },
+        { q: 'Which expression is equivalent to (x^3)^2 * x^(-1)?', options: ['x^5', 'x^6', 'x^4', 'x^7'], answer: 0 },
+        { q: 'If a price increases by 20% and then decreases by 20%, what is the net change?', options: ['4% decrease overall', '0% change', '4% increase overall', '20% decrease'], answer: 0 },
+        { q: 'What are the roots of x^2 - 5x + 6 = 0?', options: ['x = 2 and x = 3', 'x = -2 and x = -3', 'x = 1 and x = 6', 'x = -1 and x = 6'], answer: 0 },
+        { q: 'Why do we check extraneous solutions when solving radical or rational equations?', options: ['Squaring or multiplying by expressions can introduce values that do not satisfy the original equation', 'Calculators round decimals', 'Negative numbers are banned', 'Exponents always flip signs'], answer: 0 },
+        { q: 'What is the probability of rolling a sum of 7 with two fair six-sided dice?', options: ['6/36 (or 1/6)', '1/12', '7/36', '5/12'], answer: 0 },
+        { q: 'When teaching a student stuck on a multi-step word problem, what is best?', options: ['Identify what is given, what is asked, and set up the relationship step by step', 'Give the final answer immediately', 'Skip reading units', 'Memorize formulas without meaning'], answer: 0 },
+      ],
+      'Video Editing': [
+        { q: 'What is a J-cut in video editing?', options: ['Audio from the next clip starts before its video cuts in', 'Video cuts before audio', 'A speed ramp to 200%', 'Adding a cross-dissolve'], answer: 0 },
+        { q: 'Why does clean audio often matter as much as crisp video?', options: ['Viewers tolerate softer visuals better than harsh noise, echo, or sudden volume jumps', 'Audio files are always smaller', 'Video cannot be edited without music', 'Audio fixes frame drops'], answer: 0 },
+        { q: 'What does mixing 24 fps footage inside a 60 fps timeline typically do if unadjusted?', options: ['Duplicates frames to fill the 60 fps cadence, which can look uneven', 'Doubles video sharpness', 'Deletes audio tracks', 'Changes aspect ratio to square'], answer: 0 },
+        { q: 'What is B-roll?', options: ['Supplementary cutaway footage that illustrates or supports the main shot/narration', 'Behind-the-scenes bloopers only', 'Background music', 'Color grading nodes'], answer: 0 },
+        { q: 'What is the purpose of a rough cut before fine-tuning transitions and effects?', options: ['Verify pacing, story flow, and structure before spending time polishing details', 'Export final social media files', 'Add heavy motion blur', 'Lock audio levels permanently'], answer: 0 },
+        { q: 'Around what loudness target is standard for many web/streaming platforms (like YouTube)?', options: ['Roughly -14 LUFS with peaks safely below -1 dBTP', '0 LUFS clipping', '-60 LUFS whisper', '+6 LUFS'], answer: 0 },
+        { q: 'When should you use a hard cut versus a dissolve/transition?', options: ['Use hard cuts for clean continuity/pacing; use transitions intentionally for time/mood shifts', 'Always add 3D spins between cuts', 'Never use hard cuts', 'Dissolve every clip'], answer: 0 },
+        { q: 'What is color correction versus color grading?', options: ['Correction balances exposure/white balance cleanly; grading shapes creative mood/style', 'They mean the exact same thing', 'Grading only removes noise', 'Correction adds text'], answer: 0 },
+        { q: 'Why organize bins/folders (Footage, Audio, Graphics, Exports) before editing?', options: ['Keeps projects fast, navigable, and easy to relink if files move', 'Reduces export resolution', 'Automatically syncs audio', 'Prevents crashes permanently'], answer: 0 },
+        { q: 'What is a keyframe in editing software?', options: ['A marker storing a property value (like scale or opacity) at a specific time to animate change', 'A backup copy of the project', 'A subtitle block', 'An audio mute switch'], answer: 0 },
+      ],
+      'Spanish/Languages': [
+        { q: 'In Spanish, when do you generally use "ser" versus "estar"?', options: ['"Ser" for identity/origin/core traits; "estar" for states, locations, and ongoing conditions', 'They are interchangeable in every sentence', '"Estar" is only for plurals', '"Ser" is only for weather'], answer: 0 },
+        { q: 'How do Spanish adjectives usually agree with the nouns they modify?', options: ['They match gender (masculine/feminine) and number (singular/plural)', 'They stay singular always', 'They agree with the verb only', 'They never change endings'], answer: 0 },
+        { q: 'What is the difference between "por" and "para" in common Spanish usage?', options: ['"Para" often indicates destination, recipient, or deadline; "por" often indicates cause, exchange, or route', 'They mean the exact same thing', '"Por" is only used in questions', '"Para" is past tense'], answer: 0 },
+        { q: 'In Spanish, what is a false cognate ("falso amigo")?', options: ['Words that look similar across languages but have different meanings (e.g., "embarazada" vs embarrassed)', 'Words spelled identically with identical meaning', 'Irregular verbs', 'Accent marks'], answer: 0 },
+        { q: 'How do you form a negative sentence in Spanish such as "No hablo rapido"?', options: ['Place "no" directly before the conjugated verb', 'Add "not" at the very end', 'Swap the subject and object', 'Remove the verb'], answer: 0 },
+        { q: 'Why is listening and speaking practice alongside vocabulary lists crucial?', options: ['Real comprehension requires recognizing natural rhythm, linking, and context', 'Vocabulary lists alone teach pronunciation', 'Grammar rules replace listening', 'Reading alone covers speaking'], answer: 0 },
+        { q: 'What does an accent mark (tilde) on words like "tú" vs "tu" or "sí" vs "si" do?', options: ['Distinguishes meaning or marks stressed syllables', 'Makes the word silent', 'Changes it to English', 'Deletes the vowel'], answer: 0 },
+        { q: 'How should a language swap partner correct mistakes during conversation?', options: ['Recast naturally without interrupting every single word so confidence stays high', 'Stop the learner after every word', 'Switch to English immediately', 'Never point out patterns'], answer: 0 },
+        { q: 'What is the preterite tense generally used for in Spanish?', options: ['Completed past actions or events with a defined endpoint', 'Ongoing background habits in the past', 'Future plans', 'Commands'], answer: 0 },
+        { q: 'What is a smart micro-goal for a 30-minute language swap?', options: ['Practice one everyday situation (like ordering food or introducing yourself) with 8–10 key phrases', 'Memorize 300 random words', 'Translate a full novel', 'Study verb charts silently'], answer: 0 },
+      ],
+      'General Teaching': [
+        { q: 'What is the best first step when teaching a brand-new skill to a peer?', options: ['Check their starting level and set a clear mini-goal', 'Jump straight to advanced edge cases', 'Give them a 50-page manual', 'Skip practice completely'], answer: 0 },
+        { q: 'Why is "I do, we do, you do" effective in peer tutoring?', options: ['It models the step, practices together, then builds independent confidence', 'It takes three hours per topic', 'It avoids giving feedback', 'It only works for math'], answer: 0 },
+        { q: 'How should you respond when a learner makes a mistake during a swap?', options: ['Point out why it happened and guide them to the fix kindly', 'Laugh or tease them', 'Take over every time', 'End the session immediately'], answer: 0 },
+        { q: 'What makes a 30-minute skill swap successful?', options: ['Focusing on one concrete concept or mini-task', 'Trying to cover an entire textbook chapter', 'Spending 25 minutes setting up', 'No clear objective'], answer: 0 },
+        { q: 'How can you check if a peer truly understood what you taught?', options: ['Ask them to explain it back or try a quick example on their own', 'Ask "Do you get it?" and move on immediately', 'Give them a surprise grade', 'Avoid questions'], answer: 0 },
+        { q: 'Why is breaking a skill into small steps helpful?', options: ['It prevents overwhelm and creates quick wins', 'It makes simple tasks slower', 'It hides important details', 'It stops learners from taking notes'], answer: 0 },
+        { q: 'What is a great habit at the end of a swap session?', options: ['Summarize what was covered and suggest one small practice step', 'Disappear without saying goodbye', 'Demand extra credits', 'Share personal contact info'], answer: 0 },
+        { q: 'How do you adapt when a peer learns faster than expected?', options: ['Offer a slightly harder challenge or next step', 'Slow down on purpose', 'End early without asking', 'Switch to unrelated topics'], answer: 0 },
+        { q: 'What is a healthy boundary during a peer learning session?', options: ['Keeping sessions focused, respectful, and within agreed time & safe spaces', 'Sharing home addresses for study sessions', 'Ignoring safety guidelines', 'Pressuring peers into extra swaps'], answer: 0 },
+        { q: 'What is the main goal of Skill Hub & Swap Center?', options: ['Mutual peer learning and fair skill trading without cash barriers', 'Competitive exams only', 'Selling products', 'Anonymous trolling'], answer: 0 },
+      ],
+    };
+
+    // App starts with 0 registered peers and 0 swaps
+    const appState = {
+      activeView: 'explore',
+      activeCategory: 'All Skills',
+      credits: 1,
+      rulesAccepted: false,
+      blockedPeerIds: [],
+      swaps: [],
+      chatMessagesBySwap: {},
+      activeChatSwapId: null,
+      quizResult: null,
+      pendingRegistration: null,
+      currentQuizSkill: 'General Teaching',
+      currentQuizQuestions: [],
+      modal: {
+        isOpen: false,
+        targetPeerId: null,
+      },
+      myProfile: {
+        name: 'Bilal',
+        grade: 'Peer Member • Founding Tester',
+        rating: 5.0,
+        swapsCompleted: 0,
+        verified: false,
+        format: 'Virtual Call or Library',
+        canTeach: ['Coding/Python', 'Math Tutoring'],
+        wantsToLearn: ['Guitar', 'Graphic Design'],
+        bio: 'Building Skill Hub & Swap Center from scratch and ready to swap skills with newly registered peers.',
+        avatarUrl: null,
+      },
+      peers: [],
+    };
+
+    let toastTimer = null;
+
+    function showToast(message, icon = '\u2713') {
+      const toast = document.getElementById('statusToast');
+      const toastIcon = document.getElementById('statusToastIcon');
+      const toastText = document.getElementById('statusToastText');
+      if (!toast || !toastIcon || !toastText) return;
+
+      toastIcon.textContent = icon;
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'SH').trim().split(/\s+/);
+      return parts.slice(0, 2).map((p) => p[0] || '').join('').toUpperCase() || 'SH';
+    }
+
+    function containsPersonalContactInfo(text) {
+      const cleaned = String(text || '');
+      const emailPattern = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
+      const handlePattern = /(^|\s)@[A-Za-z0-9_]{2,}/;
+      const phonePattern = /(\+?\d[\d\s\-().]{6,}\d)/;
+      const addressPattern = /\b\d{1,5}\s+[A-Za-z]+\s+(street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|way|court|ct)\b/i;
+      return (
+        emailPattern.test(cleaned) ||
+        handlePattern.test(cleaned) ||
+        phonePattern.test(cleaned) ||
+        addressPattern.test(cleaned)
+      );
+    }
+
+    function getPrimarySkillFromProfile() {
+      const firstTeach = (appState.myProfile.canTeach && appState.myProfile.canTeach[0]) || 'General Teaching';
+      return SKILL_QUIZ_BANKS[firstTeach] ? firstTeach : 'General Teaching';
+    }
+
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      const views = ['explore', 'swaps', 'profile', 'rules'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        const tab = document.getElementById(`nav-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+        if (tab) {
+          if (v === viewName) {
+            tab.className = 'nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm flex items-center gap-1.5';
+          } else {
+            tab.className = 'nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+          }
+        }
+      });
+
+      if (viewName === 'explore') renderFeed();
+      if (viewName === 'swaps') renderSwaps();
+      if (viewName === 'profile') populateProfileForm();
+      if (viewName === 'rules') renderRulesState();
+    }
+
+    function toggleCreditsInfo(event) {
+      event.stopPropagation();
+      const popover = document.getElementById('creditsPopover');
+      if (popover) popover.classList.toggle('hidden');
+    }
+
+    function hideCreditsInfo() {
+      const popover = document.getElementById('creditsPopover');
+      if (popover) popover.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (event) => {
+      const popover = document.getElementById('creditsPopover');
+      const btn = document.getElementById('creditsBtn');
+      if (popover && !popover.classList.contains('hidden')) {
+        if (!popover.contains(event.target) && btn && !btn.contains(event.target)) {
+          popover.classList.add('hidden');
+        }
+      }
+    });
+
+    function updateHeaderAndStats() {
+      const label = `${appState.credits} ${appState.credits === 1 ? 'Credit' : 'Credits'}`;
+      const creditBtnText = document.getElementById('creditBalanceText');
+      const inlineCreditsText = document.getElementById('inlineCreditsText');
+      const swapsTabCredits = document.getElementById('swapsTabCredits');
+      const swapCountBadge = document.getElementById('swapCountBadge');
+
+      if (creditBtnText) creditBtnText.textContent = label;
+      if (inlineCreditsText) inlineCreditsText.textContent = `Time Balance: ${label}`;
+      if (swapsTabCredits) swapsTabCredits.textContent = label;
+      if (swapCountBadge) swapCountBadge.textContent = String(appState.swaps.length);
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryPills');
+      if (!container) return;
+
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = appState.activeCategory === cat;
+        const classes = isActive
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-xs shrink-0 transition'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition';
+        return `<button type="button" onclick="selectCategory('${escapeHtml(cat)}')" class="${classes}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(category) {
+      appState.activeCategory = category;
+      renderCategoryPills();
+      renderFeed();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      renderFeed();
+    }
+
+    function resetFilters() {
+      appState.activeCategory = 'All Skills';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      renderCategoryPills();
+      renderFeed();
+    }
+
+    function renderAvatarMarkup(name, avatarUrl, sizeClasses = 'w-12 h-12 rounded-2xl text-sm') {
+      if (avatarUrl) {
+        return `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name)} avatar" class="${sizeClasses} object-cover border border-slate-200 shrink-0" />`;
+      }
+      return `<div class="${sizeClasses} bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0">${escapeHtml(getInitials(name))}</div>`;
+    }
+
+    function buildPeerCardHtml(peer, isOwnCard = false) {
+      const teachBadges = (peer.canTeach || []).map((skill) =>
+        `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">${escapeHtml(skill)}</span>`
+      ).join('');
+
+      const learnBadges = (peer.wantsToLearn || []).map((skill) =>
+        `<span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-medium">${escapeHtml(skill)}</span>`
+      ).join('');
+
+      const verifiedPill = peer.verified
+        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Verified (${peer.quizScore ?? 10}/10)</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Unverified</span>`;
+
+      const actionButtons = isOwnCard
+        ? `<button type="button" onclick="switchView('profile')" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">Edit My Profile</button>`
+        : `<div class="flex items-center gap-2">
+             <button type="button" onclick="openSwapModal('${escapeHtml(peer.id)}')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs">Request Swap</button>
+             <button type="button" onclick="reportPeer('${escapeHtml(peer.id)}')" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-semibold transition" title="Report peer">Report</button>
+             <button type="button" onclick="blockPeer('${escapeHtml(peer.id)}')" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-semibold transition" title="Block peer">Block</button>
+           </div>`;
+
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div class="space-y-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${renderAvatarMarkup(peer.name, peer.avatarUrl, 'w-12 h-12 rounded-2xl text-sm')}
+                <div class="min-w-0">
+                  <h3 class="font-bold text-slate-900 text-base truncate">${escapeHtml(peer.name)}</h3>
+                  <p class="text-xs text-slate-500 truncate">${escapeHtml(peer.grade || 'Peer Member')}</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-bold text-amber-600">&#9733; ${Number(peer.rating || 5).toFixed(1)}</div>
+                <div class="text-[11px] text-slate-400">${Number(peer.swapsCompleted || 0)} swaps</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${verifiedPill}
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">${escapeHtml(peer.format || 'Virtual Call or Library')}</span>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(peer.bio || '')}</p>
+
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Can Teach</p>
+              <div class="flex flex-wrap gap-1.5">${teachBadges || '<span class="text-xs text-slate-400">None listed</span>'}</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Wants to Learn</p>
+              <div class="flex flex-wrap gap-1.5">${learnBadges || '<span class="text-xs text-slate-400">None listed</span>'}</div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            ${actionButtons}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFeed() {
+      const grid = document.getElementById('peerGrid');
+      const emptyState = document.getElementById('emptyFeedState');
+      const resultsCountText = document.getElementById('resultsCountText');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      if (clearSearchBtn) clearSearchBtn.classList.toggle('hidden', query.length === 0);
+
+      const visiblePeers = appState.peers.filter((peer) => {
+        if (appState.blockedPeerIds.includes(peer.id)) return false;
+
+        const matchesCategory =
+          appState.activeCategory === 'All Skills' ||
+          (peer.canTeach || []).some((s) => s.toLowerCase().includes(appState.activeCategory.toLowerCase())) ||
+          (peer.wantsToLearn || []).some((s) => s.toLowerCase().includes(appState.activeCategory.toLowerCase()));
+
+        if (!matchesCategory) return false;
+        if (!query) return true;
+
+        const searchable = [
+          peer.name,
+          peer.grade,
+          peer.bio,
+          peer.format,
+          ...(peer.canTeach || []),
+          ...(peer.wantsToLearn || []),
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return searchable.includes(query);
+      });
+
+      if (resultsCountText) {
+        resultsCountText.textContent = `Showing ${visiblePeers.length} of ${appState.peers.length} registered ${appState.peers.length === 1 ? 'peer' : 'peers'}`;
+      }
+
+      if (grid) {
+        grid.innerHTML = visiblePeers.map((peer) => buildPeerCardHtml(peer, false)).join('');
+      }
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visiblePeers.length > 0);
+      }
+    }
+
+    // Registration + PFP + 10-Question Test
+    function openRegisterModal() {
+      const modal = document.getElementById('registerModal');
+      const errorEl = document.getElementById('registerError');
+      if (errorEl) errorEl.classList.add('hidden');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeRegisterModal() {
+      const modal = document.getElementById('registerModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleAvatarUpload(event, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select an image file (JPG, PNG, WEBP).', '!');
+        event.target.value = '';
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Image must be 2 MB or smaller.', '!');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        if (target === 'register') {
+          appState.pendingRegistration = {
+            ...(appState.pendingRegistration || {}),
+            avatarUrl: dataUrl,
+          };
+          const preview = document.getElementById('regAvatarPreview');
+          if (preview) {
+            preview.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="PFP preview" class="w-full h-full object-cover" />`;
+          }
+        } else if (target === 'profile') {
+          appState.myProfile.avatarUrl = dataUrl;
+          const preview = document.getElementById('profileAvatarPreview');
+          if (preview) {
+            preview.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="Profile PFP" class="w-full h-full object-cover" />`;
+          }
+          populateProfileForm();
+          showToast('Profile picture updated!');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitRegistration(event) {
+      event.preventDefault();
+      const codeInput = document.getElementById('regInviteCode');
+      const nameInput = document.getElementById('regName');
+      const teachInput = document.getElementById('regCanTeach');
+      const learnInput = document.getElementById('regWantsToLearn');
+      const formatSelect = document.getElementById('regFormat');
+      const errorEl = document.getElementById('registerError');
+
+      const code = (codeInput ? codeInput.value : '').trim().toUpperCase();
+      const name = (nameInput ? nameInput.value : '').trim();
+      const canTeach = (teachInput ? teachInput.value : '').split(',').map((s) => s.trim()).filter(Boolean);
+      const wantsToLearn = (learnInput ? learnInput.value : '').split(',').map((s) => s.trim()).filter(Boolean);
+      const format = formatSelect ? formatSelect.value : 'Virtual Call or Library';
+
+      if (!VALID_INVITE_CODES.includes(code)) {
+        if (errorEl) {
+          errorEl.textContent = 'Invalid invite code. Try SKILLHUB-BETA to join the beta.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (containsPersonalContactInfo(name) || containsPersonalContactInfo(canTeach.join(' ')) || containsPersonalContactInfo(wantsToLearn.join(' '))) {
+        if (errorEl) {
+          errorEl.textContent = 'Please do not include phone numbers, emails, addresses, or @handles.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (errorEl) errorEl.classList.add('hidden');
+
+      appState.pendingRegistration = {
+        id: `peer-${Date.now()}`,
+        name,
+        grade: `Beta Member (${code})`,
+        rating: 5.0,
+        swapsCompleted: 0,
+        verified: false,
+        quizScore: 0,
+        format,
+        canTeach,
+        wantsToLearn,
+        bio: `Registered with invite code ${code}. Ready to swap ${canTeach[0] || 'skills'} and learn ${wantsToLearn[0] || 'new topics'}.`,
+        avatarUrl: (appState.pendingRegistration && appState.pendingRegistration.avatarUrl) || null,
+      };
+
+      closeRegisterModal();
+      const primarySkill = canTeach[0] || 'General Teaching';
+      openSkillQuiz(primarySkill);
+    }
+
+    function openSkillQuiz(skillName) {
+      const bankKey = SKILL_QUIZ_BANKS[skillName] ? skillName : 'General Teaching';
+      const questions = SKILL_QUIZ_BANKS[bankKey];
+      appState.currentQuizSkill = bankKey;
+      appState.currentQuizQuestions = questions;
+
+      const titleEl = document.getElementById('quizTitle');
+      const container = document.getElementById('quizQuestionsContainer');
+      const errorEl = document.getElementById('quizError');
+      const modal = document.getElementById('quizModal');
+
+      if (titleEl) titleEl.textContent = `10 Hard Questions: ${bankKey}`;
+      if (errorEl) errorEl.classList.add('hidden');
+
+      if (container) {
+        container.innerHTML = questions.map((item, idx) => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+            <p class="text-xs sm:text-sm font-bold text-slate-900">Q${idx + 1}. ${escapeHtml(item.q)}</p>
+            <div class="space-y-1.5">
+              ${item.options.map((opt, optIdx) => `
+                <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer p-1.5 rounded-lg hover:bg-white">
+                  <input type="radio" name="quiz_q_${idx}" value="${optIdx}" class="text-amber-600" />
+                  <span>${escapeHtml(opt)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeQuizModal() {
+      const modal = document.getElementById('quizModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function submitSkillQuiz(event) {
+      event.preventDefault();
+      const questions = appState.currentQuizQuestions || [];
+      const errorEl = document.getElementById('quizError');
+      let score = 0;
+
+      for (let i = 0; i < questions.length; i++) {
+        const selected = document.querySelector(`input[name="quiz_q_${i}"]:checked`);
+        if (!selected) {
+          if (errorEl) {
+            errorEl.textContent = `Please answer all 10 questions before submitting (missing Q${i + 1}).`;
+            errorEl.classList.remove('hidden');
+          }
+          return;
+        }
+        if (Number(selected.value) === questions[i].answer) {
+          score += 1;
+        }
+      }
+
+      if (errorEl) errorEl.classList.add('hidden');
+      const passed = score >= 7;
+
+      appState.quizResult = {
+        skill: appState.currentQuizSkill,
+        score,
+        total: questions.length,
+        passed,
+      };
+
+      if (appState.pendingRegistration) {
+        const newPeer = {
+          ...appState.pendingRegistration,
+          verified: passed,
+          quizScore: score,
+        };
+        appState.peers.unshift(newPeer);
+        appState.pendingRegistration = null;
+
+        const regForm = document.getElementById('registerForm');
+        const regPreview = document.getElementById('regAvatarPreview');
+        if (regForm) regForm.reset();
+        if (regPreview) regPreview.innerHTML = 'PFP';
+
+        closeQuizModal();
+        switchView('explore');
+        renderFeed();
+        updateHeaderAndStats();
+        showToast(
+          `${newPeer.name} registered! Quiz score: ${score}/10 ${passed ? '(Verified Skill)' : '(Unverified)'}`,
+          passed ? '\u2713' : '\u2139'
+        );
+        return;
+      }
+
+      appState.myProfile.verified = passed;
+      closeQuizModal();
+      populateProfileForm();
+      showToast(`Skill test complete: ${score}/10 ${passed ? '— Verified badge unlocked!' : '— Score 7/10+ to verify.'}`);
+    }
+
+    // Swap Request Modal & Swaps
+    function openSwapModal(peerId) {
+      const peer = appState.peers.find((p) => p.id === peerId);
+      if (!peer) return;
+
+      appState.modal.isOpen = true;
+      appState.modal.targetPeerId = peerId;
+
+      const nameEl = document.getElementById('modalPeerName');
+      const errorEl = document.getElementById('swapFormError');
+      const noteInput = document.getElementById('swapNoteInput');
+      const modal = document.getElementById('swapModal');
+
+      if (nameEl) nameEl.textContent = `Swap with ${peer.name}`;
+      if (errorEl) errorEl.classList.add('hidden');
+      if (noteInput) noteInput.value = '';
+      updateSwapModeHint();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeSwapModal() {
+      appState.modal.isOpen = false;
+      appState.modal.targetPeerId = null;
+      const modal = document.getElementById('swapModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function updateSwapModeHint() {
+      const modeInput = document.querySelector('input[name="swapMode"]:checked');
+      const hint = document.getElementById('swapModeHint');
+      if (!hint || !modeInput) return;
+
+      if (modeInput.value === 'credit') {
+        hint.textContent = `Uses 1 Time Credit from your balance (you currently have ${appState.credits}).`;
+      } else {
+        hint.textContent = 'Trade skill-for-skill directly with your swap partner.';
+      }
+    }
+
+    function submitSwapRequest(event) {
+      event.preventDefault();
+      const peer = appState.peers.find((p) => p.id === appState.modal.targetPeerId);
+      if (!peer) return;
+
+      const durationInput = document.querySelector('input[name="duration"]:checked');
+      const modeInput = document.querySelector('input[name="swapMode"]:checked');
+      const formatSelect = document.getElementById('swapFormatSelect');
+      const noteInput = document.getElementById('swapNoteInput');
+      const errorEl = document.getElementById('swapFormError');
+
+      const duration = durationInput ? Number(durationInput.value) : 60;
+      const mode = modeInput ? modeInput.value : '1-for-1';
+      const format = formatSelect ? formatSelect.value : 'Online Video Call';
+      const note = (noteInput ? noteInput.value : '').trim();
+
+      if (containsPersonalContactInfo(note)) {
+        if (errorEl) {
+          errorEl.textContent = 'Please keep phone numbers, emails, addresses, and @handles out of swap notes.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (mode === 'credit' && appState.credits < 1) {
+        if (errorEl) {
+          errorEl.textContent = 'You need at least 1 Time Credit for a credit swap. Choose 1-for-1 or complete a teaching swap.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (errorEl) errorEl.classList.add('hidden');
+
+      const newSwap = {
+        id: `swap-${Date.now()}`,
+        peerId: peer.id,
+        peerName: peer.name,
+        duration,
+        mode,
+        format,
+        note,
+        status: 'pending',
+        rating: null,
+      };
+
+      appState.swaps.unshift(newSwap);
+      appState.chatMessagesBySwap[newSwap.id] = [
+        {
+          id: `msg-${Date.now()}`,
+          sender: 'System',
+          text: `Swap thread opened (${duration} mins • ${format}). Remember: no personal contact info in chat.`,
+          time: 'Just now',
+        },
+      ];
+
+      closeSwapModal();
+      updateHeaderAndStats();
+      switchView('swaps');
+      showToast(`Swap request sent to ${peer.name}!`);
+    }
+
+    function acceptSwap(swapId) {
+      const swap = appState.swaps.find((s) => s.id === swapId);
+      if (!swap) return;
+      swap.status = 'accepted';
+      renderSwaps();
+      showToast(`Swap with ${swap.peerName} accepted!`);
+    }
+
+    function completeSwap(swapId) {
+      const swap = appState.swaps.find((s) => s.id === swapId);
+      if (!swap || swap.status === 'completed') return;
+
+      swap.status = 'completed';
+      if (swap.mode === 'credit') {
+        appState.credits = Math.max(0, appState.credits - 1);
+      } else {
+        appState.credits += 1;
+      }
+
+      appState.myProfile.swapsCompleted += 1;
+      const peer = appState.peers.find((p) => p.id === swap.peerId);
+      if (peer) peer.swapsCompleted = Number(peer.swapsCompleted || 0) + 1;
+
+      updateHeaderAndStats();
+      renderFeed();
+      renderSwaps();
+      showToast('Swap marked complete! Time Credits updated.');
+    }
+
+    function rateSwapPeer(swapId, stars) {
+      const swap = appState.swaps.find((s) => s.id === swapId);
+      if (!swap) return;
+      swap.rating = stars;
+
+      const peer = appState.peers.find((p) => p.id === swap.peerId);
+      if (peer) {
+        const current = Number(peer.rating || 5);
+        peer.rating = Number(((current + stars) / 2).toFixed(1));
+      }
+
+      renderFeed();
+      renderSwaps();
+      showToast(`Rated ${swap.peerName} ${stars} stars!`);
+    }
+
+    // Swap Pair Chat
+    function openSwapChat(swapId) {
+      const swap = appState.swaps.find((s) => s.id === swapId);
+      if (!swap) return;
+
+      appState.activeChatSwapId = swapId;
+      const panel = document.getElementById('swapChatPanel');
+      const titleEl = document.getElementById('chatPeerTitle');
+      const warningEl = document.getElementById('chatFilterWarning');
+
+      if (warningEl) warningEl.classList.add('hidden');
+      if (titleEl) titleEl.textContent = `Swap Pair Chat with ${swap.peerName} (${swap.duration}m • ${swap.format})`;
+      if (panel) panel.classList.remove('hidden');
+
+      renderChatMessages();
+    }
+
+    function closeSwapChat() {
+      appState.activeChatSwapId = null;
+      const panel = document.getElementById('swapChatPanel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function renderChatMessages() {
+      const list = document.getElementById('chatMessagesList');
+      if (!list || !appState.activeChatSwapId) return;
+
+      const messages = appState.chatMessagesBySwap[appState.activeChatSwapId] || [];
+      list.innerHTML = messages.map((msg) => {
+        if (msg.sender === 'System') {
+          return `<div class="text-center text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl px-3 py-1.5">${escapeHtml(msg.text)}</div>`;
+        }
+        const isMe = msg.sender === appState.myProfile.name;
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <span class="text-[10px] font-semibold text-slate-400 mb-0.5">${escapeHtml(msg.sender)} &bull; ${escapeHtml(msg.time)}</span>
+            <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm ${isMe ? 'bg-indigo-600 text-white' : 'bg-white text-slate-800 border border-slate-200'}">
+              ${escapeHtml(msg.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function sendSwapChatMessage(event) {
+      event.preventDefault();
+      if (!appState.activeChatSwapId) return;
+
+      const input = document.getElementById('chatMessageInput');
+      const warningEl = document.getElementById('chatFilterWarning');
+      const text = (input ? input.value : '').trim();
+      if (!text) return;
+
+      if (containsPersonalContactInfo(text)) {
+        if (warningEl) {
+          warningEl.textContent = 'Blocked: Please do not share phone numbers, emails, street addresses, or @handles in chat.';
+          warningEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (warningEl) warningEl.classList.add('hidden');
+      if (!appState.chatMessagesBySwap[appState.activeChatSwapId]) {
+        appState.chatMessagesBySwap[appState.activeChatSwapId] = [];
+      }
+
+      appState.chatMessagesBySwap[appState.activeChatSwapId].push({
+        id: `m-${Date.now()}`,
+        sender: appState.myProfile.name,
+        text,
+        time: 'Just now',
+      });
+
+      if (input) input.value = '';
+      renderChatMessages();
+    }
+
+    function blockActiveChatPeer() {
+      const swap = appState.swaps.find((s) => s.id === appState.activeChatSwapId);
+      if (!swap) return;
+      blockPeer(swap.peerId);
+      closeSwapChat();
+    }
+
+    function blockPeer(peerId) {
+      if (!appState.blockedPeerIds.includes(peerId)) {
+        appState.blockedPeerIds.push(peerId);
+      }
+      renderFeed();
+      renderSwaps();
+      showToast('Peer blocked and hidden from your feed.', '\u{1F6E1}');
+    }
+
+    function reportPeer(peerId) {
+      const peer = appState.peers.find((p) => p.id === peerId);
+      showToast(`Report submitted for ${peer ? peer.name : 'peer'}.`, '\u{1F6E1}');
+    }
+
+    function renderSwaps() {
+      const list = document.getElementById('swapsList');
+      const emptyState = document.getElementById('emptySwapsState');
+
+      const visibleSwaps = appState.swaps.filter((s) => !appState.blockedPeerIds.includes(s.peerId));
+      if (emptyState) emptyState.classList.toggle('hidden', visibleSwaps.length > 0);
+      if (!list) return;
+
+      list.innerHTML = visibleSwaps.map((swap) => {
+        const statusColors = {
+          pending: 'bg-amber-100 text-amber-800',
+          accepted: 'bg-indigo-100 text-indigo-800',
+          completed: 'bg-emerald-100 text-emerald-800',
+        };
+        const badgeClass = statusColors[swap.status] || 'bg-slate-100 text-slate-700';
+        const modeLabel = swap.mode === 'credit' ? '1 Time Credit' : '1-for-1 Swap';
+
+        const ratingStars = swap.status === 'completed'
+          ? `<div class="flex items-center gap-1 text-xs">
+               <span class="text-slate-500 font-medium">Rate:</span>
+               ${[1, 2, 3, 4, 5].map((n) => `
+                 <button type="button" onclick="rateSwapPeer('${escapeHtml(swap.id)}', ${n})" class="px-1.5 py-0.5 rounded ${swap.rating >= n ? 'bg-amber-400 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-amber-100'}">${n}&#9733;</button>
+               `).join('')}
+             </div>`
+          : '';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-bold text-slate-900 text-base">${escapeHtml(swap.peerName)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${escapeHtml(swap.status)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">${swap.duration} mins &bull; ${escapeHtml(modeLabel)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">${escapeHtml(swap.format)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600">"${escapeHtml(swap.note)}"</p>
+              ${ratingStars}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="openSwapChat('${escapeHtml(swap.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                Open Chat
+              </button>
+              ${swap.status === 'pending'
+                ? `<button type="button" onclick="acceptSwap('${escapeHtml(swap.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Accept</button>`
+                : ''}
+              ${swap.status !== 'completed'
+                ? `<button type="button" onclick="completeSwap('${escapeHtml(swap.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Mark Complete</button>`
+                : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populateProfileForm() {
+      const p = appState.myProfile;
+      const nameEl = document.getElementById('profileName');
+      const gradeEl = document.getElementById('profileGrade');
+      const formatEl = document.getElementById('profileFormat');
+      const teachEl = document.getElementById('profileCanTeach');
+      const learnEl = document.getElementById('profileWantsToLearn');
+      const bioEl = document.getElementById('profileBio');
+      const previewEl = document.getElementById('myPreviewCard');
+      const avatarPreview = document.getElementById('profileAvatarPreview');
+      const quizBadge = document.getElementById('quizStatusBadge');
+
+      if (nameEl) nameEl.value = p.name;
+      if (gradeEl) gradeEl.value = p.grade;
+      if (formatEl) formatEl.value = p.format;
+      if (teachEl) teachEl.value = (p.canTeach || []).join(', ');
+      if (learnEl) learnEl.value = (p.wantsToLearn || []).join(', ');
+      if (bioEl) bioEl.value = p.bio;
+
+      if (avatarPreview) {
+        avatarPreview.innerHTML = p.avatarUrl
+          ? `<img src="${escapeHtml(p.avatarUrl)}" alt="Your PFP" class="w-full h-full object-cover" />`
+          : escapeHtml(getInitials(p.name));
+      }
+
+      if (quizBadge) {
+        if (appState.quizResult) {
+          quizBadge.textContent = `${appState.quizResult.score}/10 (${appState.quizResult.passed ? 'Passed' : 'Retry'})`;
+          quizBadge.className = appState.quizResult.passed
+            ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+            : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        } else {
+          quizBadge.textContent = 'Not Taken';
+          quizBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+      }
+
+      if (previewEl) {
+        previewEl.innerHTML = buildPeerCardHtml(p, true);
+      }
+    }
+
+    function saveProfile(event) {
+      event.preventDefault();
+      const name = (document.getElementById('profileName')?.value || '').trim();
+      const grade = (document.getElementById('profileGrade')?.value || '').trim();
+      const format = document.getElementById('profileFormat')?.value || 'Virtual Call or Library';
+      const canTeach = (document.getElementById('profileCanTeach')?.value || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const wantsToLearn = (document.getElementById('profileWantsToLearn')?.value || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const bio = (document.getElementById('profileBio')?.value || '').trim();
+      const errEl = document.getElementById('profilePrivacyError');
+
+      if (containsPersonalContactInfo(`${name} ${bio} ${canTeach.join(' ')} ${wantsToLearn.join(' ')}`)) {
+        if (errEl) {
+          errEl.textContent = 'Please remove phone numbers, emails, street addresses, or @handles from your profile.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+      appState.myProfile = {
+        ...appState.myProfile,
+        name,
+        grade,
+        format,
+        canTeach,
+        wantsToLearn,
+        bio,
+      };
+
+      populateProfileForm();
+      showToast('Profile saved!');
+    }
+
+    function acknowledgeRules() {
+      appState.rulesAccepted = true;
+      renderRulesState();
+      showToast('Community Rules & Safety acknowledged!');
+    }
+
+    function renderRulesState() {
+      const badge = document.getElementById('rulesStatusBadge');
+      const btn = document.getElementById('acceptRulesBtn');
+      if (!badge || !btn) return;
+
+      if (appState.rulesAccepted) {
+        badge.textContent = 'Guidelines Acknowledged';
+        badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800';
+        btn.textContent = 'Guidelines Accepted \u2713';
+        btn.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold transition';
+      } else {
+        badge.textContent = 'Not Yet Acknowledged';
+        badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+        btn.textContent = 'I Agree to Follow These Guidelines';
+        btn.className = 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition';
+      }
+    }
+
+    // Initialize starting cleanly with 0 registered peers and 0 swaps
+    (function initApp() {
+      renderCategoryPills();
+      updateHeaderAndStats();
+      renderFeed();
+      renderSwaps();
+      populateProfileForm();
+      renderRulesState();
+    })();
+  </script>
+</body>
+</html>
